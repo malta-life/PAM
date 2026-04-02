@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAM – People @ Matla</title>
+<link rel="icon" type="image/png" href="assets/images/pam_transparent_final.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+</head>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --orange: #E8431A;
+  --orange-light: #FF6B3D;
+  --navy: #1A2456;
+  --navy-mid: #243070;
+  --navy-dark: #0D1433;
+  --navy-light: #2E3D8F;
+  --white: #FFFFFF;
+  --offwhite: #F5F6FA;
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --muted: #8892B0;
+  --card-bg: #1E2B5E;
+  --border: rgba(255,255,255,0.08);
+  --shadow: 0 8px 32px rgba(0,0,0,0.35);
+  --sidebar-w: 260px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy-dark);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════ */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; animation: fadeSlide 0.4s cubic-bezier(.4,0,.2,1); }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN PAGE (VIBRANT REDESIGN)
+═══════════════════════════════════════════ */
+#page-login {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; 
+  background: #0D1433; /* Fallback */
+  background: radial-gradient(at 0% 0%, rgba(232, 67, 26, 0.15) 0px, transparent 50%),
+              radial-gradient(at 100% 0%, rgba(46, 61, 143, 0.4) 0px, transparent 50%),
+              radial-gradient(at 100% 100%, rgba(232, 67, 26, 0.2) 0px, transparent 50%),
+              radial-gradient(at 0% 100%, rgba(26, 36, 86, 0.6) 0px, transparent 50%),
+              linear-gradient(135deg, #050505 0%, #0D1433 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Vibrant Mesh Background */
+.login-bg-animated {
+  position: absolute; inset: 0; z-index: 1;
+}
+.blob {
+  position: absolute; width: 800px; height: 800px;
+  filter: blur(100px); border-radius: 50%;
+  animation: blobMove 25s infinite alternate ease-in-out;
+  opacity: 0.6;
+}
+.blob-1 { top: -20%; left: -10%; background: radial-gradient(circle, rgba(232, 67, 26, 0.3) 0%, transparent 70%); }
+.blob-2 { bottom: -20%; right: -10%; background: radial-gradient(circle, rgba(0, 122, 255, 0.25) 0%, transparent 70%); animation-delay: -7s; }
+.blob-3 { top: 30%; left: 40%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(52, 199, 89, 0.15) 0%, transparent 70%); animation-duration: 18s; }
+
+@keyframes blobMove {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  33% { transform: translate(150px, 80px) rotate(120deg) scale(1.2); }
+  66% { transform: translate(-80px, 150px) rotate(240deg) scale(0.8); }
+  100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+}
+
+.login-glass-overlay {
+  position: absolute; inset: 0; z-index: 2;
+  background: rgba(5, 5, 5, 0.2);
+  backdrop-filter: blur(3px);
+}
+
+.login-card {
+  width: 100%; max-width: 460px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(50px) saturate(200%);
+  -webkit-backdrop-filter: blur(50px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 36px; padding: 4rem 3.5rem;
+  position: relative; z-index: 10;
+  box-shadow: 0 50px 120px rgba(0,0,0,0.7), 
+              inset 0 0 0 1px rgba(255,255,255,0.08),
+              0 0 40px rgba(232, 67, 26, 0.1);
+  animation: cardEntrance 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cardEntrance {
+  from { opacity: 0; transform: scale(0.9) translateY(30px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.login-card::before {
+  content: ''; position: absolute; inset: -2px;
+  border-radius: 38px; padding: 2px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent, rgba(232, 67, 26, 0.4), transparent, rgba(0, 122, 255, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
+  animation: borderRotate 10s linear infinite;
+}
+
+@keyframes borderRotate {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.login-card-logo {
+  text-align: center; margin-bottom: 2.5rem;
+}
+.login-card-logo img {
+  width: 100px;
+  filter: drop-shadow(0 0 30px rgba(232, 67, 26, 0.4));
+  transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.login-card-logo img:hover { transform: scale(1.15) rotate(5deg); filter: drop-shadow(0 0 45px rgba(232, 67, 26, 0.6)); }
+
+.pam-badge {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: linear-gradient(135deg, var(--orange), #FF8C00);
+  border-radius: 8px;
+  padding: 0.5rem 1rem; font-family: 'Sora', sans-serif;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 1.5rem; color: white;
+  box-shadow: 0 8px 20px rgba(232, 67, 26, 0.4), 0 0 0 4px rgba(232, 67, 26, 0.1);
+}
+
+.login-card h1 {
+  font-family: 'Sora', sans-serif; font-size: 2.5rem; font-weight: 800;
+  margin-bottom: 0.75rem; letter-spacing: -0.03em;
+  background: linear-gradient(to bottom, #FFFFFF, #CCCCCC);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.login-card > p {
+  color: #8892B0; font-size: 1rem; margin-bottom: 3rem;
+  line-height: 1.6; font-weight: 450;
+}
+
+/* Step indicators */
+.step-dots {
+  display: flex; gap: 0.75rem; margin-bottom: 3rem;
+}
+.step-dot {
+  height: 5px; border-radius: 5px; flex: 1;
+  background: rgba(255,255,255,0.1); transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.step-dot.active { 
+  background: var(--orange); flex: 3; 
+  box-shadow: 0 0 20px rgba(232, 67, 26, 0.6), 0 0 10px rgba(232, 67, 26, 0.4); 
+}
+.step-dot.done { background: #34C759; box-shadow: 0 0 15px rgba(52, 199, 89, 0.4); }
+
+/* Login steps */
+.login-step {
+  display: none; animation: stepEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.login-step.active { display: block; }
+
+@keyframes stepEnter {
+  from { opacity: 0; transform: translateX(20px) scale(0.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.form-group {
+  margin-bottom: 1.5rem; position: relative;
+}
+.form-group label {
+  display: block; font-size: 0.8rem; font-weight: 700;
+  color: #8892B0; margin-bottom: 0.75rem;
+  text-transform: uppercase; letter-spacing: 0.12em;
+}
+.form-group input {
+  width: 100%; padding: 1.1rem 1.1rem 1.1rem 3.5rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 18px; color: white;
+  font-family: 'DM Sans', sans-serif; font-size: 1rem;
+  outline: none; transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.form-group input:focus {
+  border-color: var(--orange); background: rgba(232,67,26,0.1);
+  box-shadow: 0 0 0 5px rgba(232,67,26,0.15);
+  transform: translateY(-2px);
+}
+.form-group .f-icon {
+  position: absolute; left: 1.25rem; top: 42px;
+  font-size: 1.3rem; opacity: 0.4; transition: all 0.4s;
+}
+.form-group input:focus + .f-icon { opacity: 1; color: var(--orange); transform: scale(1.1); }
+
+.btn-form {
+  width: 100%; padding: 1.2rem;
+  background: linear-gradient(135deg, var(--orange), #FF6B3D);
+  color: white; border: none; border-radius: 18px;
+  font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 800;
+  cursor: pointer; transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1); margin-top: 1.5rem;
+  display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+  position: relative; overflow: hidden;
+  box-shadow: 0 15px 35px rgba(232,67,26,0.4);
+}
+.btn-form::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: translateX(-100%); transition: transform 0.8s;
+}
+.btn-form:hover {
+  transform: translateY(-5px); box-shadow: 0 25px 50px rgba(232,67,26,0.6);
+  filter: brightness(1.1);
+}
+.btn-form:hover::before { transform: translateX(100%); }
+.btn-form:active { transform: translateY(-1px); }
+
+.divider-or {
+  display: flex; align-items: center; gap: 1.25rem; margin: 2.5rem 0;
+  font-size: 0.8rem; color: #8892B0; text-transform: uppercase; letter-spacing: 0.15em;
+}
+.divider-or::before, .divider-or::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.15);
+}
+
+/* Social Login Grid */
+.social-auth-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.btn-social {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-social:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.3);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+}
+.btn-social svg { width: 26px; height: 26px; }
+
+/* MFA box */
+.mfa-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px; padding: 2rem;
+  text-align: center; margin-bottom: 2rem;
+}
+.mfa-box .mfa-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; filter: drop-shadow(0 0 15px rgba(232, 67, 26, 0.3)); }
+
+.otp-inputs {
+  display: flex; gap: 1rem; justify-content: center; margin: 2rem 0;
+}
+.otp-inputs input {
+  width: 56px; height: 68px; text-align: center;
+  font-family: 'Sora', sans-serif; font-size: 1.8rem; font-weight: 800;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.15); border-radius: 18px;
+  color: white; outline: none; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.otp-inputs input:focus { 
+  border-color: var(--orange); background: rgba(232,67,26,0.15); 
+  transform: scale(1.1) translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.login-footer {
+  text-align: center; margin-top: 3.5rem;
+  font-size: 0.85rem; color: rgba(255,255,255,0.3);
+  line-height: 1.8;
+}
+  margin-bottom: 0.9rem; position: relative;
+}
+.form-group label {
+  display: block; font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); margin-bottom: 0.4rem;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.form-group input {
+  width: 100%; padding: 0.85rem 1rem 0.85rem 2.75rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 12px; color: white;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  outline: none; transition: border-color 0.25s, background 0.25s;
+}
+.form-group input:focus {
+  border-color: var(--orange); background: rgba(232,67,26,0.06);
+}
+.form-group input::placeholder { color: rgba(255,255,255,0.3); }
+.form-group .f-icon {
+  position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%);
+  font-size: 0.95rem; pointer-events: none;
+  margin-top: 11px;
+}
+.search-wrapper {
+  position: relative;
+  margin-bottom: 1.2rem;
+  max-width: 400px;
+}
+.search-wrapper input {
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: white;
+  font-size: 0.85rem;
+  outline: none;
+  transition: all 0.2s;
+}
+.search-wrapper input:focus { border-color: var(--orange); background: rgba(232, 67, 26, 0.05); }
+.search-wrapper .s-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+.form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+.btn-form {
+  width: 100%; padding: 0.9rem;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  color: white; border: none; border-radius: 12px;
+  font-family: 'Sora', sans-serif; font-size: 0.92rem; font-weight: 700;
+  cursor: pointer; transition: all 0.3s; margin-top: 0.5rem;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  position: relative; overflow: hidden;
+}
+.btn-form::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-form:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,67,26,0.4); }
+.btn-form:hover::after { opacity: 1; }
+.btn-form:active { transform: translateY(0); }
+
+.divider-or {
+  display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0;
+  font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+}
+.divider-or::before, .divider-or::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08);
+}
+
+/* Social Login Grid */
+.social-auth-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.btn-social {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.btn-social:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+.btn-social svg {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+.btn-social.google:hover { border-color: rgba(219, 68, 55, 0.4); background: rgba(219, 68, 55, 0.05); }
+.btn-social.linkedin:hover { border-color: rgba(0, 119, 181, 0.4); background: rgba(0, 119, 181, 0.05); }
+.btn-social.microsoft:hover { border-color: rgba(0, 164, 239, 0.4); background: rgba(0, 164, 239, 0.05); }
+
+/* MFA box */
+.mfa-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.25rem;
+  text-align: center; margin-bottom: 1rem;
+}
+.mfa-box .mfa-icon { font-size: 2.2rem; margin-bottom: 0.5rem; display: block; }
+.mfa-box h4 {
+  font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.mfa-box p { font-size: 0.78rem; color: var(--muted); }
+
+.otp-inputs {
+  display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0;
+}
+.otp-inputs input {
+  width: 46px; height: 52px; text-align: center;
+  font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 700;
+  background: rgba(255,255,255,0.06);
+  border: 2px solid var(--border); border-radius: 10px;
+  color: white; outline: none; transition: all 0.2s;
+  padding: 0;
+}
+.otp-inputs input:focus { border-color: var(--orange); background: rgba(232,67,26,0.08); }
+
+.back-link {
+  display: block; text-align: center; margin-top: 0.75rem;
+  font-size: 0.8rem; color: var(--muted); cursor: pointer;
+  transition: color 0.2s; background: none; border: none; width: 100%;
+}
+.back-link:hover { color: var(--orange); }
+
+.login-footer {
+  text-align: center; margin-top: 1.75rem;
+  font-size: 0.72rem; color: rgba(136,146,176,0.6);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════════ */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(13,20,51,0.96);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 1.5rem; height: 64px; gap: 1rem;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 0.75rem; cursor: pointer;
+  text-decoration: none;
+}
+.nav-logo img {
+  height: 34px;
+  filter: drop-shadow(0 0 8px rgba(232,67,26,0.3));
+  transition: filter 0.3s;
+}
+.nav-logo:hover img { filter: drop-shadow(0 0 14px rgba(232,67,26,0.6)); }
+.nav-logo .pam-tag {
+  font-family: 'Sora', sans-serif; font-size: 0.62rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--orange); border-left: 2px solid var(--orange);
+  padding-left: 0.6rem;
+}
+
+.nav-items {
+  display: flex; align-items: center; gap: 0.15rem; margin-left: auto;
+}
+.nav-btn {
+  padding: 0.45rem 0.85rem; color: var(--muted);
+  background: none; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; border-radius: 8px; transition: all 0.2s; white-space: nowrap;
+}
+.nav-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+.nav-btn.active { color: var(--orange); background: rgba(232,67,26,0.1); }
+
+.nav-right { display: flex; align-items: center; gap: 0.75rem; margin-left: 1rem; }
+
+.nav-notif {
+  position: relative; width: 36px; height: 36px;
+  border-radius: 50%; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 0.95rem; transition: all 0.25s;
+}
+.nav-notif:hover { background: rgba(255,255,255,0.1); }
+.nav-notif .badge-dot {
+  position: absolute; top: 4px; right: 4px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--orange);
+  border: 2px solid var(--navy-dark);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+.nav-profile {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: all 0.25s;
+  border: 2px solid transparent;
+}
+.nav-profile:hover {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(232,67,26,0.2);
+}
+
+.sidebar-toggle {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1rem; transition: all 0.25s;
+  color: var(--muted); flex-direction: column; gap: 4px;
+  padding: 10px 8px;
+}
+.sidebar-toggle:hover { background: rgba(232,67,26,0.12); color: var(--orange); border-color: rgba(232,67,26,0.3); }
+.sidebar-toggle span {
+  display: block; height: 2px; width: 18px;
+  background: currentColor; border-radius: 2px; transition: all 0.3s;
+}
+.sidebar-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+.sidebar-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.sidebar-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+
+/* ═══════════════════════════════════════════
+   SIDE PANEL
+═══════════════════════════════════════════ */
+.side-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  z-index: 98; opacity: 0; pointer-events: none;
+  transition: opacity 0.35s;
+  backdrop-filter: blur(4px);
+}
+.side-overlay.show { opacity: 1; pointer-events: all; }
+
+.side-panel {
+  position: fixed; top: 64px; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: rgba(13,20,51,0.98);
+  border-right: 1px solid var(--border);
+  z-index: 99;
+  transform: translateX(-100%);
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column;
+  backdrop-filter: blur(20px);
+}
+.side-panel.open { transform: translateX(0); }
+
+/* Scrollbar inside side panel */
+.side-panel::-webkit-scrollbar { width: 4px; }
+.side-panel::-webkit-scrollbar-track { background: transparent; }
+.side-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+.side-user {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.9rem;
+}
+.side-avatar {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 0.9rem; font-weight: 700;
+  flex-shrink: 0; border: 2px solid rgba(232,67,26,0.3);
+  box-shadow: 0 0 0 4px rgba(232,67,26,0.08);
+}
+.side-user-info h4 {
+  font-family: 'Sora', sans-serif; font-size: 0.88rem; font-weight: 700;
+}
+.side-user-info p { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+.side-online {
+  display: flex; align-items: center; gap: 0.3rem;
+  font-size: 0.68rem; color: #34C759; margin-top: 0.2rem;
+}
+.side-online .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #34C759;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+.side-section {
+  padding: 0.75rem 1rem 0.25rem;
+}
+.side-section-label {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted); padding: 0 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.side-btn {
+  width: 100%; display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.65rem 0.75rem; border-radius: 10px;
+  background: none; border: none; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 500;
+  cursor: pointer; transition: all 0.22s; text-align: left;
+  position: relative;
+}
+.side-btn:hover {
+  background: var(--glass); color: white;
+  transform: translateX(5px);
+}
+.side-btn.active {
+  background: rgba(232,67,26,0.12); color: var(--orange);
+  font-weight: 600;
+  box-shadow: 0 0 15px rgba(232, 67, 26, 0.15);
+}
+.side-btn .s-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.88rem; flex-shrink: 0; transition: background 0.22s;
+}
+.side-btn:hover .s-icon { background: rgba(232,67,26,0.15); }
+.side-btn.active .s-icon {
+  background: rgba(232,67,26,0.2);
+  box-shadow: 0 0 8px rgba(232, 67, 26, 0.3);
+  animation: activeIconPulse 2s infinite ease-in-out;
+}
+@keyframes activeIconPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(232, 67, 26, 0.3); transform: scale(1); }
+  50% { box-shadow: 0 0 15px rgba(232, 67, 26, 0.6); transform: scale(1.08); }
+}
+.side-btn .s-label { flex: 1; }
+.side-btn .s-badge {
+  font-size: 0.65rem; font-weight: 700;
+  background: var(--orange); color: white;
+  border-radius: 50px; padding: 0.1rem 0.45rem;
+}
+.side-btn .s-new {
+  font-size: 0.6rem; font-weight: 700;
+  background: #34C759; color: white;
+  border-radius: 50px; padding: 0.1rem 0.4rem;
+}
+
+/* ── SIDEBAR TOOLTIPS ── */
+.side-tooltip {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(10px);
+  background: rgba(13, 20, 51, 0.98);
+  color: white;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s cubic-bezier(.4,0,.2,1);
+  border: 1px solid var(--orange);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  z-index: 100;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+.side-tooltip::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: var(--orange);
+}
+.side-btn:hover .side-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(15px);
+}
+
+/* Collapsed state rules */
+.side-panel.collapsed { width: 72px; overflow: visible; }
+.side-panel.collapsed .side-user-info,
+.side-panel.collapsed .s-label,
+.side-panel.collapsed .s-badge,
+.side-panel.collapsed .s-new,
+.side-panel.collapsed .side-section-label,
+.side-panel.collapsed .side-footer,
+.side-panel.collapsed #arrow-products { display: none !important; }
+.side-panel.collapsed .side-btn { justify-content: center; padding: 0.75rem; }
+.side-panel.collapsed .side-user { padding: 1.5rem 0.5rem; justify-content: center; }
+
+/* Accordion sub-items */
+.side-sub {
+  overflow: hidden; max-height: 0; transition: max-height 0.35s cubic-bezier(.4,0,.2,1);
+  padding-left: 0.5rem;
+}
+.side-sub.open { max-height: 300px; }
+.side-sub-btn {
+  width: 100%; display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 0.75rem 0.45rem 1rem; border-radius: 8px;
+  background: none; border: none; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 0.78rem;
+  cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.side-sub-btn:hover { color: white; background: rgba(255,255,255,0.04); }
+.side-sub-btn::before {
+  content: '·'; color: var(--orange); font-size: 1rem; line-height: 0;
+}
+
+.side-footer {
+  padding: 1rem; margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+.side-version { font-size: 0.68rem; color: rgba(136,146,176,0.5); text-align: center; }
+
+.side-logo { padding: 1rem 1.25rem 0.5rem; opacity: 0.8; }
+.side-logo img { width: 70px; filter: brightness(0) saturate(100%) invert(34%) sepia(91%) saturate(4521%) hue-rotate(351deg) brightness(94%) contrast(92%); transition: all 0.3s ease; }
+.side-logo:hover img { 
+  filter: brightness(0) saturate(100%) invert(34%) sepia(91%) saturate(4521%) hue-rotate(351deg) brightness(94%) contrast(92%) drop-shadow(0 0 10px rgba(232, 67, 26, 0.8));
+  transform: scale(1.05);
+}
+
+/* ═══════════════════════════════════════════
+   MAIN LAYOUT + CONTENT
+═══════════════════════════════════════════ */
+.main-wrap { padding-top: 64px; min-height: 100vh; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #0D1433 0%, #1A2456 60%, #0D1433 100%);
+  padding: 3rem 2rem 2rem; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(232,67,26,0.1) 0%, transparent 70%);
+  pointer-events: none; animation: rotateGlow 12s linear infinite;
+}
+@keyframes rotateGlow {
+  0% { transform: rotate(0deg) translateX(30px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(30px) rotate(-360deg); }
+}
+.hero-inner { max-width: 1200px; margin: 0 auto; }
+.hero-greeting { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.25rem; }
+.hero-name { font-family: 'Sora', sans-serif; font-size: 1.9rem; font-weight: 800; margin-bottom: 0.2rem; }
+.hero-name span { color: var(--orange); }
+.hero-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 1.75rem; }
+
+.hero-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 0.85rem;
+}
+.hero-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 0.9rem;
+  cursor: pointer; transition: all 0.3s; text-align: center;
+  position: relative; overflow: hidden; border: 1px solid var(--glass-border);
+  backdrop-filter: blur(5px);
+}
+.hero-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  opacity: 0; transition: opacity 0.3s;
+}
+.hero-card:hover { border-color: var(--orange); transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+.hero-card:hover::before { opacity: 0.08; }
+.hero-card .icon { font-size: 1.7rem; margin-bottom: 0.5rem; display: block; position: relative; z-index: 1; }
+.hero-card h4 { font-family: 'Sora', sans-serif; font-size: 0.77rem; font-weight: 600; color: white; position: relative; z-index: 1; }
+.hero-card p { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; position: relative; z-index: 1; }
+
+/* Content */
+.content-area { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.section-title {
+  font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.section-title::before {
+  content: ''; width: 3px; height: 16px;
+  background: var(--orange); border-radius: 3px;
+}
+.section-link {
+  font-size: 0.78rem; color: var(--orange); cursor: pointer;
+  background: none; border: none; font-family: 'DM Sans', sans-serif; text-decoration: underline;
+}
+
+/* Ticker */
+.updates-ticker {
+  background: rgba(232,67,26,0.08); border: 1px solid rgba(232,67,26,0.2);
+  border-radius: 10px; padding: 0.65rem 1rem;
+  display: flex; align-items: center; gap: 0.9rem;
+  margin-bottom: 2rem; overflow: hidden;
+}
+.ticker-label {
+  font-family: 'Sora', sans-serif; font-size: 0.65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  background: var(--orange); color: white;
+  padding: 0.18rem 0.55rem; border-radius: 4px; white-space: nowrap;
+}
+.ticker-content { overflow: hidden; flex: 1; }
+.ticker-text {
+  animation: ticker 22s linear infinite; white-space: nowrap;
+  font-size: 0.82rem; color: var(--muted);
+}
+@keyframes ticker {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Cards */
+.card {
+  background: rgba(26,36,86,0.55); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.4rem;
+}
+.card-sm {
+  background: rgba(26,36,86,0.55); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0.9rem 1.1rem;
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; gap: 0.9rem;
+  border: 1px solid var(--glass-border);
+}
+.card-sm:hover {
+  background: rgba(232,67,26,0.1); border-color: var(--orange);
+  transform: translateX(8px);
+}
+.read-time { font-size: 0.65rem; color: var(--orange); font-weight: 600; margin-top: 0.3rem; display: flex; align-items: center; gap: 0.3rem; opacity: 0.9; }
+
+/* Skeleton Loader Animation */
+@keyframes skeleton-pulse {
+  0% { background-color: rgba(255, 255, 255, 0.05); }
+  50% { background-color: rgba(255, 255, 255, 0.12); }
+  100% { background-color: rgba(255, 255, 255, 0.05); }
+}
+.skeleton-text {
+  border-radius: 4px;
+  animation: skeleton-pulse 1.5s infinite ease-in-out;
+  color: transparent !important;
+  user-select: none;
+}
+
+.card-sm .icon-wrap {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: rgba(232,67,26,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.card-sm h4 { font-family: 'Sora', sans-serif; font-size: 0.82rem; font-weight: 600; }
+.card-sm p { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+.card-sm .arrow { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+
+.dash-grid {
+  display: grid; grid-template-columns: 2fr 1fr;
+  gap: 1.4rem; margin-bottom: 2rem;
+}
+@media(max-width:900px) { .dash-grid { grid-template-columns:1fr; } }
+
+.qlinks-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.65rem; }
+.qlink {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.85rem 0.6rem;
+  text-align: center; cursor: pointer; transition: all 0.25s;
+}
+.qlink:hover { background: rgba(232,67,26,0.1); border-color: rgba(232,67,26,0.3); transform: translateY(-3px); }
+.qlink .icon { font-size: 1.35rem; margin-bottom: 0.35rem; display: block; }
+.qlink span { font-size: 0.7rem; color: var(--muted); display: block; }
+
+/* Progress bars */
+.progress-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--orange-light)); border-radius: 4px; transition: width 1s cubic-bezier(.4,0,.2,1); width: 0; }
+
+/* Progress Rings */
+.performance-row { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; }
+.progress-ring-item { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1; }
+.progress-ring { transform: rotate(-90deg); filter: drop-shadow(0 0 8px rgba(0,0,0,0.2)); }
+.progress-ring-circle { transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); stroke-linecap: round; }
+.progress-ring-bg { stroke: rgba(255,255,255,0.05); }
+.progress-ring-val { position: absolute; top: 26px; font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 800; width: 100%; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.progress-ring-label { font-size: 0.62rem; color: var(--muted); margin-top: 0.6rem; text-align: center; line-height: 1.2; font-weight: 500; }
+
+/* Tooltip Styling */
+.progress-tooltip {
+  position: absolute;
+  bottom: 115%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(13, 20, 51, 0.95);
+  border: 1px solid var(--orange);
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  z-index: 10;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  backdrop-filter: blur(10px);
+}
+.progress-ring-item:hover .progress-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+.progress-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 5px; border-style: solid; border-color: var(--orange) transparent transparent transparent; }
+
+/* Product grid */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(190px,1fr)); gap: 0.9rem; }
+.product-tile {
+  background: rgba(26,36,86,0.65); border: 1px solid var(--border);
+  border-radius: 13px; padding: 1.1rem; cursor: pointer; transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.product-tile::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--orange-light));
+  transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+}
+.product-tile:hover {
+  background: rgba(232,67,26,0.09); border-color: rgba(232,67,26,0.3);
+  transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+}
+.product-tile:hover::after { transform: scaleX(1); }
+.product-tile .icon { font-size: 1.8rem; margin-bottom: 0.65rem; display: block; }
+.product-tile h4 { font-family: 'Sora', sans-serif; font-size: 0.85rem; font-weight: 600; }
+.product-tile p { font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* ── MOBILE BOTTOM NAV ── */
+  .mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 65px;
+    background: rgba(13, 20, 51, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    z-index: 1000;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .m-nav-item {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; font-size: 0.65rem; font-weight: 600; cursor: pointer;
+  }
+  .m-nav-item .m-icon { font-size: 1.2rem; }
+  .m-nav-item.active { color: var(--orange); }
+
+/* Bento spacing enhancement */
+.dash-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+/* Portal grid */
+.portal-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 0.9rem; }
+.portal-card {
+  background: rgba(26,36,86,0.65); border: 1px solid var(--border);
+  border-radius: 13px; padding: 1.1rem; cursor: pointer; transition: all 0.3s; position: relative;
+}
+.portal-card:hover { border-color: rgba(232,67,26,0.3); transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,0.3); }
+.portal-card .pc-icon { font-size: 1.9rem; margin-bottom: 0.65rem; }
+.portal-card h4 { font-family: 'Sora', sans-serif; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.25rem; }
+.portal-card p { font-size: 0.72rem; color: var(--muted); }
+.portal-card .arrow-btn {
+  position: absolute; top: 0.9rem; right: 0.9rem;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--orange); color: white;
+  display: flex; align-items: center; justify-content: center; font-size: 0.7rem;
+}
+
+/* Hierarchy */
+.hierarchy { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.h-level { text-align: center; flex-shrink: 0; }
+.h-card {
+  display: inline-block; background: rgba(26,36,86,0.8);
+  border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 1.3rem;
+  font-family: 'Sora', sans-serif; transition: all 0.25s;
+}
+.h-card:hover { transform: scale(1.02); }
+.h-card.ceo { border-color: var(--orange); background: rgba(232,67,26,0.12); }
+.h-card.exec { border-color: rgba(232,67,26,0.35); }
+.h-card .title { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.15rem; }
+.h-card .name { font-size: 0.85rem; font-weight: 600; }
+.h-connector { width: 2px; height: 22px; background: linear-gradient(to bottom, var(--orange), rgba(232,67,26,0.25)); margin: 0 auto; }
+.h-row { display: flex; gap: 0.75rem; justify-content: center; }
+
+/* Metrics */
+.tax-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 0.9rem; margin-bottom: 1.75rem; }
+.tax-metric {
+  background: rgba(26,36,86,0.65); border: 1px solid var(--border);
+  border-radius: 13px; padding: 1.1rem; text-align: center; transition: all 0.25s;
+}
+.tax-metric:hover { transform: translateY(-3px); }
+.tax-metric .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.tax-metric .value { font-family: 'Sora', sans-serif; font-size: 1.35rem; font-weight: 700; }
+.tax-metric .sub { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+.tax-metric.highlight { border-color: rgba(232,67,26,0.3); background: rgba(232,67,26,0.08); }
+.tax-metric.highlight .value { color: var(--orange); }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+th {
+  text-align: left; padding: 0.7rem 0.9rem;
+  font-family: 'Sora', sans-serif; font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+td { padding: 0.8rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+.badge { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 50px; font-size: 0.67rem; font-weight: 600; }
+.badge-green { background: rgba(52,199,89,0.12); color: #34C759; }
+.badge-orange { background: rgba(232,67,26,0.12); color: var(--orange); }
+.badge-blue { background: rgba(0,122,255,0.12); color: #007AFF; }
+
+.btn-sm {
+  padding: 0.3rem 0.75rem;
+  background: rgba(232,67,26,0.12); color: var(--orange);
+  border: 1px solid rgba(232,67,26,0.25); border-radius: 6px;
+  font-size: 0.72rem; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.btn-sm:hover { background: var(--orange); color: white; }
+
+/* Page header */
+.page-header { background: linear-gradient(135deg, #0D1433, #1A2456); padding: 2.25rem 2rem 1.75rem; border-bottom: 1px solid var(--border); }
+.page-header-inner { max-width: 1200px; margin: 0 auto; }
+.page-header h1 { font-family: 'Sora', sans-serif; font-size: 1.55rem; font-weight: 800; }
+.page-header p { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+.breadcrumb { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.4rem; }
+.breadcrumb span { color: var(--orange); }
+
+/* Tab nav */
+.tab-nav { display: flex; gap: 0.4rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+.tab-btn {
+  padding: 0.45rem 0.9rem; border-radius: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  color: var(--muted); font-size: 0.8rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.tab-btn.active, .tab-btn:hover { background: var(--orange); color: white; border-color: var(--orange); }
+
+.divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
+
+/* Transport */
+.transport-options { display: grid; grid-template-columns: repeat(auto-fill,minmax(190px,1fr)); gap: 0.9rem; margin-bottom: 1.75rem; }
+.transport-card {
+  background: rgba(26,36,86,0.65); border: 1px solid var(--border);
+  border-radius: 13px; padding: 1.1rem; text-align: center; cursor: pointer; transition: all 0.3s;
+}
+.transport-card:hover { border-color: rgba(232,67,26,0.3); background: rgba(232,67,26,0.08); transform: translateY(-4px); }
+.transport-card .icon { font-size: 2.2rem; margin-bottom: 0.65rem; display: block; }
+.transport-card h4 { font-family: 'Sora', sans-serif; font-size: 0.87rem; font-weight: 600; }
+.transport-card p { font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; }
+.transport-card .amount { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700; color: var(--orange); margin-top: 0.4rem; }
+
+/* Courses */
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 0.9rem; }
+.course-card { background: rgba(26,36,86,0.65); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; cursor: pointer; transition: all 0.3s; }
+.course-card:hover { transform: translateY(-5px); border-color: rgba(232,67,26,0.3); box-shadow: 0 12px 28px rgba(0,0,0,0.3); }
+.course-thumb { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.8rem; }
+.c1 { background: linear-gradient(135deg, #1A2456, #2E3D8F); }
+.c2 { background: linear-gradient(135deg, #3D1A1A, #6B2E2E); }
+.c3 { background: linear-gradient(135deg, #1A3D2E, #2E6B50); }
+.c4 { background: linear-gradient(135deg, #3D3A1A, #6B652E); }
+.course-info { padding: 0.9rem; }
+.course-info h4 { font-family: 'Sora', sans-serif; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; }
+.course-info p { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.65rem; }
+.progress-label { font-size: 0.67rem; color: var(--muted); margin-top: 0.25rem; }
+.cpd-badge { display: inline-block; padding: 0.13rem 0.45rem; background: rgba(52,199,89,0.12); color: #34C759; border-radius: 50px; font-size: 0.62rem; font-weight: 600; margin-bottom: 0.35rem; }
+
+/* Meeting */
+.meeting-hero { background: linear-gradient(135deg, rgba(232,67,26,0.1), rgba(26,36,86,0.9)); border: 1px solid rgba(232,67,26,0.22); border-radius: 18px; padding: 2.25rem; text-align: center; margin-bottom: 2rem; }
+.meeting-hero .big-icon { font-size: 3rem; margin-bottom: 0.9rem; display: block; }
+.meeting-hero h2 { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+.meeting-hero p { color: var(--muted); font-size: 0.87rem; margin-bottom: 1.4rem; }
+.auth-required { display: inline-flex; align-items: center; gap: 0.7rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1.3rem; font-size: 0.85rem; }
+.auth-required .lock { font-size: 1.1rem; }
+.meeting-steps { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 0.9rem; }
+.m-step { background: rgba(26,36,86,0.65); border: 1px solid var(--border); border-radius: 13px; padding: 1.1rem; }
+.m-step .step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--orange); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.65rem; }
+.m-step h4 { font-family: 'Sora', sans-serif; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+.m-step p { font-size: 0.75rem; color: var(--muted); }
+
+/* Store */
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 0.85rem; }
+.store-item { background: rgba(26,36,86,0.65); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; cursor: pointer; transition: all 0.3s; }
+.store-item:hover { transform: translateY(-4px); border-color: rgba(232,67,26,0.3); }
+.store-thumb { height: 110px; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; background: linear-gradient(135deg, rgba(26,36,86,0.9), rgba(46,61,143,0.6)); }
+.store-info { padding: 0.85rem; }
+.store-info h4 { font-family: 'Sora', sans-serif; font-size: 0.8rem; font-weight: 600; }
+.store-info .price { color: var(--orange); font-weight: 700; font-size: 0.88rem; margin-top: 0.25rem; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(10px); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #131d42; border: 1px solid var(--border); border-radius: 18px; padding: 1.75rem; max-width: 420px; width: 100%; animation: fadeSlide 0.3s ease; box-shadow: 0 32px 80px rgba(0,0,0,0.5); }
+.modal-box h3 { font-family: 'Sora', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+.modal-box > p { color: var(--muted); font-size: 0.82rem; margin-bottom: 1.4rem; }
+.modal-close { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; transition: color 0.2s; }
+.modal-close:hover { color: white; }
+.modal-box input, .modal-box select {
+  width: 100%; padding: 0.7rem 0.9rem;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  border-radius: 10px; color: white; font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem; margin-bottom: 0.7rem; outline: none; transition: border-color 0.2s;
+}
+.modal-box input:focus, .modal-box select:focus { border-color: var(--orange); }
+.modal-box select option { background: #131d42; }
+.btn-primary {
+  width: 100%; padding: 0.85rem;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  color: white; border: none; border-radius: 10px;
+  font-family: 'Sora', sans-serif; font-size: 0.88rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* Profile slide-out modal */
+.profile-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 340px;
+  background: #0D1433; border-left: 1px solid var(--border);
+  z-index: 199; transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto; padding: 0;
+}
+.profile-panel.open { transform: translateX(0); }
+.profile-panel-header {
+  background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+  padding: 2rem 1.5rem 1.5rem; position: sticky; top: 0; z-index: 2;
+  border-bottom: 1px solid var(--border);
+}
+.pp-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.2rem; }
+.pp-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), var(--orange-light));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 700;
+  margin-bottom: 0.75rem; border: 3px solid rgba(232,67,26,0.3);
+}
+.pp-name { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+.pp-role { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+.pp-emp { font-size: 0.72rem; color: rgba(136,146,176,0.7); margin-top: 0.1rem; }
+.pp-section {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.pp-section-title { font-family: 'Sora', sans-serif; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.65rem; }
+.pp-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; padding: 0.35rem 0; }
+.pp-row .label { color: var(--muted); font-size: 0.78rem; }
+.pp-row .val { font-weight: 500; }
+.pp-row .val.green { color: #34C759; }
+.pp-row .val.orange { color: var(--orange); }
+.pp-btn {
+  width: 100%; padding: 0.65rem 0.9rem; border-radius: 9px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.22s; text-align: left;
+  display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem;
+}
+.pp-btn:hover { background: rgba(232,67,26,0.1); color: white; border-color: rgba(232,67,26,0.25); }
+.pp-btn .icon { font-size: 0.9rem; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: #131d42; border: 1px solid rgba(52,199,89,0.3);
+  border-radius: 12px; padding: 0.9rem 1.3rem;
+  display: none; align-items: center; gap: 0.65rem;
+  font-size: 0.85rem; z-index: 300;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: slideToast 0.35s cubic-bezier(.4,0,.2,1);
+}
+.toast.show { display: flex; }
+@keyframes slideToast {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast .t-icon { color: #34C759; font-size: 1rem; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--navy-dark); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+.academy-logo {
+  height: 60px;
+  width: auto;
+  margin-bottom: 1rem;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(232,67,26,0.2));
+}
+
+/* Responsive */
+@media(max-width:768px) {
+  .login-left { display: none; }
+  .login-right { width: 100%; }
+  .topnav { padding: 0 1rem; gap: 0.5rem; }
+  .nav-items { gap: 0; }
+  .nav-btn { padding: 0.4rem 0.45rem; font-size: 0.72rem; }
+  .hero-name { font-size: 1.4rem; }
+  .content-area { padding: 1.25rem; }
+  .mobile-bottom-nav { display: flex; }
+  .main-wrap { padding-bottom: 80px; } /* Ensure content isn't hidden by bottom nav */
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     GLOBAL PRELOADER (LIQUID GLASS)
+══════════════════════════════════════════════ -->
+<div id="pam-loader">
+  <div class="loader-visual">
+    <div class="loader-ring"></div>
+    <div class="loader-shimmer"></div>
+    <div class="loader-logo-inner">
+      <img src="assets/images/pam_transparent_final.png" alt="PAM Logo">
+    </div>
+  </div>
+  <div class="loader-text-wrap">
+    <div class="loader-status">Securing Gateway...</div>
+    <div class="loader-progress-container">
+      <div class="loader-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════════════════ -->
+<!-- ══════════════════════════════════════════════
+     LOGIN PAGE (PREMIUM CENTERED)
+══════════════════════════════════════════════ -->
+<div id="page-login" class="page active" style="display:flex;">
+  <!-- Animated Background Blobs -->
+  <div class="login-bg-animated">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="login-glass-overlay"></div>
+
+  <!-- Centered Login Card -->
+  <div class="login-card">
+    <div class="login-card-logo">
+      <img src="assets/images/pam_transparent_final.png" alt="PAM Logo">
+    </div>
+
+    <div class="pam-badge"><span>⚡</span> PAM Gateway</div>
+    <h1 id="login-heading">Welcome Back</h1>
+    <p id="login-subtext">Sign in with your Matla credentials to access your portal.</p>
+
+    <!-- Step progress dots -->
+    <div class="step-dots">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+    </div>
+
+    <!-- ── STEP 1: Credentials ── -->
+    <div class="login-step active" id="step1">
+      <div class="form-group">
+        <label>Employee Email</label>
+        <div class="f-icon">📧</div>
+        <input type="email" id="inp-email" placeholder="name@matlalife.co.za" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="f-icon">🔒</div>
+        <input type="password" id="inp-pass" placeholder="Enter your password" autocomplete="current-password" />
+        <div class="form-hint">Forgot password? Contact IT on 011 558 2929</div>
+      </div>
+      <button class="btn-form" onclick="goToMFA()">
+        Continue <span>→</span>
+      </button>
+
+      <div class="divider-or">or sign in with</div>
+
+      <div class="social-auth-grid">
+        <button class="btn-social google" onclick="showToast('Connecting to Google API...')">
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.78l7.97-6.19z"></path>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+          </svg>
+        </button>
+        <button class="btn-social linkedin" onclick="showToast('Connecting to LinkedIn...')">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#0077B5" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+          </svg>
+        </button>
+        <button class="btn-social microsoft" onclick="goToMFA()">
+          <svg width="18" height="18" viewBox="0 0 21 21" fill="none">
+            <rect x="0" y="0" width="10" height="10" fill="#F25022"/>
+            <rect x="11" y="0" width="10" height="10" fill="#7FBA00"/>
+            <rect x="0" y="11" width="10" height="10" fill="#00A4EF"/>
+            <rect x="11" y="11" width="10" height="10" fill="#FFB900"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: MFA ── -->
+    <div class="login-step" id="step2">
+      <div class="mfa-box">
+        <span class="mfa-icon">🔐</span>
+        <h4>2-Factor Authentication</h4>
+        <p>A 6-digit code has been sent to your Microsoft Authenticator app and registered email.</p>
+      </div>
+      <div class="form-group" style="margin-bottom:0.2rem;">
+        <label>Enter Verification Code</label>
+        <div class="otp-inputs" id="otp-inputs">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,0)">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,1)">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,2)">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,3)">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,4)">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,5)">
+        </div>
+      </div>
+      <button class="btn-form" id="btn-verify" onclick="doLogin()">
+        Verify & Sign In 🔓
+      </button>
+      <button class="back-link" onclick="goBack()">← Back to credentials</button>
+    </div>
+
+    <div class="login-footer">
+      Matla Life · FSP No. 42781 · Authorised Financial Services Provider<br>
+      © 2026 Matla Life. All rights reserved.
+    </div>
+  </div>
+</div>
+<div id="app-shell" style="display:none;">
+
+  <!-- SIDE OVERLAY -->
+  <div class="side-overlay" id="side-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDE PANEL -->
+  <div class="side-panel" id="side-panel">
+    <!-- User info -->
+    <div class="side-user">
+      <div class="side-avatar">TM</div>
+      <div class="side-user-info">
+        <h4>Thabo Mokoena</h4>
+        <p>Senior Financial Adviser</p>
+        <div class="side-online"><span class="dot"></span>Online</div>
+      </div>
+    </div>
+
+    <!-- Main nav -->
+    <div class="side-section">
+      <div class="side-section-label">Main Menu</div>
+      <button class="side-btn active" onclick="showPage('home'); closeSidebar()">
+        <div class="s-icon">🏠</div><span class="s-label">Home</span>
+        <div class="side-tooltip">Home</div>
+      </button>
+      <button class="side-btn" onclick="showPage('payslips'); closeSidebar()">
+        <div class="s-icon">💰</div><span class="s-label">Payslips</span>
+        <span class="s-new">New</span>
+        <div class="side-tooltip">Payslips</div>
+      </button>
+      <button class="side-btn" onclick="showPage('tax'); closeSidebar()">
+        <div class="s-icon">📄</div><span class="s-label">Tax</span>
+        <div class="side-tooltip">Tax Information</div>
+      </button>
+      <button class="side-btn" onclick="showPage('transport'); closeSidebar()">
+        <div class="s-icon">🚌</div><span class="s-label">Transport</span>
+        <div class="side-tooltip">Transport Hub</div>
+      </button>
+      <button class="side-btn" onclick="showPage('learning'); closeSidebar()">
+        <div class="s-icon">🎓</div><span class="s-label">My Learning</span>
+        <span class="s-badge">4</span>
+        <div class="side-tooltip">Matla Academy</div>
+      </button>
+      <button class="side-btn" onclick="showPage('meeting'); closeSidebar()">
+        <div class="s-icon">📅</div><span class="s-label">PAM Meeting</span>
+        <div class="side-tooltip">Live Meeting</div>
+      </button>
+    </div>
+
+    <!-- Quick Tools -->
+    <div class="side-section">
+      <div class="side-section-label">Quick Tools</div>
+      <button class="side-btn" onclick="openModal('leave-modal'); closeSidebar()">
+        <div class="s-icon">🏖️</div><span class="s-label">Apply for Leave</span>
+        <div class="side-tooltip">Apply for Leave</div>
+      </button>
+      <button class="side-btn" onclick="openModal('claim-modal'); closeSidebar()">
+        <div class="s-icon">📋</div><span class="s-label">Travel Claim</span>
+        <div class="side-tooltip">Travel Claims</div>
+      </button>
+      <button class="side-btn" onclick="openModal('shuttle-modal'); closeSidebar()">
+        <div class="s-icon">🚌</div><span class="s-label">Book Shuttle</span>
+        <div class="side-tooltip">Book Shuttle</div>
+      </button>
+      <button class="side-btn" onclick="openModal('store-modal'); closeSidebar()">
+        <div class="s-icon">🛍️</div><span class="s-label">Online Store</span>
+        <div class="side-tooltip">Matla Store</div>
+      </button>
+    </div>
+
+    <!-- Resources -->
+    <div class="side-section">
+      <div class="side-section-label">Resources</div>
+      <button class="side-btn" onclick="toggleSub('sub-products')">
+        <div class="s-icon">📚</div><span class="s-label">Product Library</span><span style="margin-left:auto; font-size:0.7rem; transition:transform 0.3s;" id="arrow-products">▾</span>
+        <div class="side-tooltip">Product Library</div>
+      </button>
+      <div class="side-sub" id="sub-products">
+        <button class="side-sub-btn" onclick="showPage('home'); scrollToSec('sec-products'); closeSidebar()">All Products</button>
+        <button class="side-sub-btn" onclick="showPage('home'); scrollToSec('sec-products'); filterProducts('risk',document.querySelector(\`.tab-btn:nth-child(2)\`)); closeSidebar()">Risk Products</button>
+        <button class="side-sub-btn" onclick="showPage('home'); scrollToSec('sec-products'); filterProducts('investment',document.querySelector(\`.tab-btn:nth-child(3)\`)); closeSidebar()">Investments</button>
+        <button class="side-sub-btn" onclick="showPage('home'); scrollToSec('sec-products'); filterProducts('funeral',document.querySelector(\`.tab-btn:nth-child(4)\`)); closeSidebar()">Funeral Cover</button>
+      </div>
+      <button class="side-btn" onclick="showPage('home'); scrollToSec('sec-sales'); closeSidebar()">
+        <div class="s-icon">📣</div><span class="s-label">Sales & Marketing</span>
+        <div class="side-tooltip">Sales Portal</div>
+      </button>
+      <button class="side-btn" onclick="showPage('home'); scrollToSec('sec-hierarchy'); closeSidebar()">
+        <div class="s-icon">🏢</div><span class="s-label">Organisation Chart</span>
+        <div class="side-tooltip">Org Chart</div>
+      </button>
+      <button class="side-btn" onclick="showPage('home'); scrollToSec('sec-finance'); closeSidebar()">
+        <div class="s-icon">📊</div><span class="s-label">Financial Info</span>
+        <div class="side-tooltip">Financials</div>
+      </button>
+    </div>
+
+    <!-- Profile & Settings -->
+    <div class="side-section">
+      <div class="side-section-label">Account</div>
+      <button class="side-btn" onclick="openProfile(); closeSidebar()">
+        <div class="s-icon">👤</div><span class="s-label">My Profile</span>
+        <div class="side-tooltip">My Profile</div>
+      </button>
+      <button class="side-btn" onclick="showToast('Settings panel opening...'); closeSidebar()">
+        <div class="s-icon">⚙️</div><span class="s-label">Settings</span>
+        <div class="side-tooltip">Settings</div>
+      </button>
+      <button class="side-btn" onclick="showToast('Help & Support opened'); closeSidebar()">
+        <div class="s-icon">💬</div><span class="s-label">Help & Support</span>
+        <div class="side-tooltip">Support</div>
+      </button>
+      <button class="side-btn" onclick="doLogout()" style="color:#FF453A;">
+        <div class="s-icon" style="background:rgba(255,69,58,0.1);">🚪</div><span class="s-label">Sign Out</span>
+        <div class="side-tooltip">Sign Out</div>
+      </button>
+    </div>
+
+    <div class="side-logo">
+      <img src="pam_transparent_final.png" alt="PAM Logo" style="width: 80px; height: auto;">
+    </div>
+    <div class="side-footer"><div class="side-version">PAM v2.1.0 · Matla Life</div></div>
+  </div>
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Menu">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="nav-logo" onclick="showPage('home')">
+      <img src="assets/images/pam_transparent_final.png" alt="PAM Logo" />
+      <div class="pam-tag">People @ Matla</div>
+    </div>
+
+    <div class="nav-items">
+      <button class="nav-btn active" id="nav-home" onclick="showPage('home')">🏠 Home</button>
+      <button class="nav-btn" id="nav-payslips" onclick="showPage('payslips')">💰 Payslips</button>
+      <button class="nav-btn" id="nav-tax" onclick="showPage('tax')">📄 Tax</button>
+      <button class="nav-btn" id="nav-transport" onclick="showPage('transport')">🚌 Transport</button>
+      <button class="nav-btn" id="nav-learning" onclick="showPage('learning')">🎓 Learning</button>
+      <button class="nav-btn" id="nav-meeting" onclick="showPage('meeting')">📅 Meeting</button>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-notif" onclick="showToast('No new notifications')" title="Notifications">
+        🔔<div class="badge-dot"></div>
+      </div>
+      <div class="nav-profile" title="Thabo Mokoena – Open Profile" onclick="openProfile()">TM</div>
+    </div>
+  </nav>
+
+  <!-- ── HOME PAGE ── -->
+  <div id="page-home" class="page main-wrap active">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-greeting" id="hero-greeting">Tuesday, 31 March 2026 · Good morning,</div>
+        <h1 class="hero-name">Thabo <span>Mokoena</span> 👋</h1>
+        <div class="hero-sub">Senior Financial Adviser · Johannesburg Branch · Employee #ML-2847</div>
+        <div class="hero-cards">
+          <div class="hero-card" onclick="scrollToSection('sec-updates')"><span class="icon">📢</span><h4>Company Updates</h4><p>3 new updates</p></div>
+          <div class="hero-card" onclick="openModal('store-modal')"><span class="icon">🛍️</span><h4>Online Store</h4><p>Matla branded merch</p></div>
+          <div class="hero-card" onclick="showPage('learning')"><span class="icon">🎓</span><h4>Matla Academy</h4><p>4 courses enrolled</p></div>
+          <div class="hero-card" onclick="scrollToSection('sec-hierarchy')"><span class="icon">🏢</span><h4>Hierarchy</h4><p>View org chart</p></div>
+          <div class="hero-card" onclick="scrollToSection('sec-finance')"><span class="icon">📊</span><h4>Financial Info</h4><p>View targets</p></div>
+          <div class="hero-card" onclick="scrollToSection('sec-sales')"><span class="icon">📣</span><h4>Sales & Marketing</h4><p>Tools & resources</p></div>
+          <div class="hero-card" onclick="scrollToSection('sec-products')"><span class="icon">📚</span><h4>Product Library</h4><p>All products</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="updates-ticker">
+        <div class="ticker-label">🔔 LIVE</div>
+        <div class="ticker-content">
+          <div class="ticker-text">Budget Speech 2026: Access the Matla Tax Brief &nbsp;|&nbsp; POPIA Compliance Training – earn 2 CPD points &nbsp;|&nbsp; Q1 2026 Commission statements now available &nbsp;|&nbsp; New Consolidated Funeral Cover launched &nbsp;|&nbsp; Matla Academy: FCC Refresher – earn 3.0 CPD points</div>
+          <div class="ticker-text">Fin24: Petrol set for 65c/l hike as international oil prices surge &nbsp;|&nbsp; Moneyweb: Repo rate held steady at 8.25% by SARB &nbsp;|&nbsp; BusinessTech: Rand recovers to R18.42 against the dollar &nbsp;|&nbsp; JSE News: Mining sector drives 0.8% gain in morning trade &nbsp;|&nbsp; Reuters: Fed officials signal high-for-longer stance on interest rates</div>
+        </div>
+      </div>
+
+      <div id="sec-updates">
+        <div class="section-header">
+          <div class="section-title">Company Updates</div>
+          <button class="section-link" onclick="showToast('Loading full news archive...')">View all</button>
+        </div>
+        <div class="dash-grid">
+          <div>
+            <div class="card-sm" style="margin-bottom:0.7rem;"><div class="icon-wrap">📢</div><div><h4>Budget Speech 2026 – Tax Brief Available</h4><p class="skeleton-text">28 Mar 2026 · National budget insights for your clients</p></div><div class="arrow">›</div></div>
+            <div class="card-sm" style="margin-bottom:0.7rem;"><div class="icon-wrap">🎓</div><div><h4>POPIA Compliance Course Updated</h4><p class="skeleton-text">25 Mar 2026 · Mandatory – 2 CPD points available</p></div><div class="arrow">›</div></div>
+            <div class="card-sm" style="margin-bottom:0.7rem;"><div class="icon-wrap">💰</div><div><h4>Q1 Commission Statements Released</h4><p class="skeleton-text">01 Apr 2026 · View in Payslips section</p></div><div class="arrow">›</div></div>
+            <div class="card-sm"><div class="icon-wrap">🛡️</div><div><h4>New Consolidated Funeral Cover Launched</h4><p class="skeleton-text">20 Mar 2026 · Training session this Friday</p></div><div class="arrow">›</div></div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:0.9rem;">
+              <div class="section-title" style="font-size:0.88rem;margin-bottom:0.9rem;">Quick Access</div>
+              <div class="qlinks-grid">
+                <div class="qlink" onclick="showPage('payslips')"><span class="icon">💰</span><span>Payslips</span></div>
+                <div class="qlink" onclick="showPage('tax')"><span class="icon">📄</span><span>Tax</span></div>
+                <div class="qlink" onclick="showPage('transport')"><span class="icon">🚌</span><span>Transport</span></div>
+                <div class="qlink" onclick="showPage('learning')"><span class="icon">🎓</span><span>Academy</span></div>
+                <div class="qlink" onclick="openModal('leave-modal')"><span class="icon">🏖️</span><span>Leave</span></div>
+                <div class="qlink" onclick="openModal('claim-modal')"><span class="icon">📋</span><span>Claims</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title" style="font-size:0.88rem;margin-bottom:0.9rem;">My Performance</div>
+              <div class="performance-row">
+                <div class="progress-ring-item">
+                  <div class="progress-tooltip">Current: <strong>R234k</strong> / Goal: R300k</div>
+                  <svg class="progress-ring" width="68" height="68">
+                    <circle class="progress-ring-bg" stroke-width="5" fill="transparent" r="29" cx="34" cy="34"/>
+                    <circle class="progress-ring-circle" stroke="var(--orange)" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" fill="transparent" r="29" cx="34" cy="34" data-pct="78"/>
+                  </svg>
+                  <div class="progress-ring-val" style="color:var(--orange)">78%</div>
+                  <div class="progress-ring-label">Monthly Target</div>
+                </div>
+                <div class="progress-ring-item">
+                  <div class="progress-tooltip">Current: <strong>14</strong> / Goal: 30 pts</div>
+                  <svg class="progress-ring" width="68" height="68">
+                    <circle class="progress-ring-bg" stroke-width="5" fill="transparent" r="29" cx="34" cy="34"/>
+                    <circle class="progress-ring-circle" stroke="#34C759" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" fill="transparent" r="29" cx="34" cy="34" data-pct="47"/>
+                  </svg>
+                  <div class="progress-ring-val" style="color:#34C759">47%</div>
+                  <div class="progress-ring-label">CPD Points</div>
+                </div>
+                <div class="progress-ring-item">
+                  <div class="progress-tooltip">Current: <strong>3</strong> / Goal: 5 courses</div>
+                  <svg class="progress-ring" width="68" height="68">
+                    <circle class="progress-ring-bg" stroke-width="5" fill="transparent" r="29" cx="34" cy="34"/>
+                    <circle class="progress-ring-circle" stroke="#007AFF" stroke-width="5" stroke-dasharray="182.2" stroke-dashoffset="182.2" fill="transparent" r="29" cx="34" cy="34" data-pct="60"/>
+                  </svg>
+                  <div class="progress-ring-val" style="color:#007AFF">60%</div>
+                  <div class="progress-ring-label">Training</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="sec-hierarchy">
+        <div class="section-header"><div class="section-title">Organisational Hierarchy</div></div>
+        <div class="card" style="overflow-x: auto; padding: 2rem 1rem;">
+          <div class="hierarchy" id="org-hierarchy">
+            <div class="h-level"><button class="h-card ceo" data-employee-id="zolani-mpungutye" data-initials="ZM" onclick="openEmployeeDetails('zolani-mpungutye')"><div class="title">Chief Executive Officer</div><div class="name">Zolani Mpungutye</div></button></div>
+            <div class="h-connector"></div>
+            <div class="h-row">
+              <div class="h-level"><button class="h-card exec" data-employee-id="nomsa-dlamini" data-initials="ND" onclick="openEmployeeDetails('nomsa-dlamini')"><div class="title">Chief Operations Officer</div><div class="name">Nomsa Dlamini</div></button></div>
+              <div class="h-level"><button class="h-card exec" data-employee-id="kagiso-sithole" data-initials="KS" onclick="openEmployeeDetails('kagiso-sithole')"><div class="title">Chief Financial Officer</div><div class="name">Kagiso Sithole</div></button></div>
+              <div class="h-level"><button class="h-card exec" data-employee-id="zanele-khumalo" data-initials="ZK" onclick="openEmployeeDetails('zanele-khumalo')"><div class="title">Head of Sales</div><div class="name">Zanele Khumalo</div></button></div>
+            </div>
+            <div class="h-connector"></div>
+            <div class="h-row">
+              <div class="h-level"><button class="h-card" data-employee-id="david-molete" data-initials="DM" onclick="openEmployeeDetails('david-molete')"><div class="title">Regional Manager – JHB</div><div class="name">David Molete</div></button></div>
+              <div class="h-level"><button class="h-card" data-employee-id="thandi-bosch" data-initials="TB" onclick="openEmployeeDetails('thandi-bosch')"><div class="title">Regional Manager – CPT</div><div class="name">Thandi Bosch</div></button></div>
+              <div class="h-level"><button class="h-card" data-employee-id="bongani-cele" data-initials="BC" onclick="openEmployeeDetails('bongani-cele')"><div class="title">Regional Manager – DBN</div><div class="name">Bongani Cele</div></button></div>
+            </div>
+            <div class="h-connector"></div>
+            <div class="h-row">
+              <div class="h-level"><button class="h-card" data-employee-id="sarah-jenkins" data-initials="SJ" onclick="openEmployeeDetails('sarah-jenkins')"><div class="title">Branch Manager – Sandton</div><div class="name">Sarah Jenkins</div></button></div>
+              <div class="h-level"><button class="h-card" data-employee-id="mike-thompson" data-initials="MT" onclick="openEmployeeDetails('mike-thompson')"><div class="title">Branch Manager – Bellville</div><div class="name">Mike Thompson</div></button></div>
+            </div>
+            <div class="h-connector"></div>
+            <div class="h-row">
+              <div class="h-level"><div class="h-card"><div class="title">Team Lead – Life & Risk</div><div class="name">Sipho Khumalo</div></div></div>
+            </div>
+            <div class="h-connector"></div>
+            <div class="h-row"><div class="h-level"><div class="h-card" style="border-color:var(--orange-light);background:rgba(232,67,26,0.08)"><div class="title">Senior Financial Adviser (You)</div><div class="name">Thabo Mokoena</div></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="sec-finance">
+        <div class="section-header"><div class="section-title">Financial Information</div><button class="section-link" onclick="showPage('payslips')">View payslips →</button></div>
+        <div class="tax-summary">
+          <div class="tax-metric highlight"><div class="label">YTD Commission</div><div class="value">R84,320</div><div class="sub">Jan – Mar 2026</div></div>
+          <div class="tax-metric"><div class="label">Monthly Basic</div><div class="value">R18,500</div><div class="sub">March 2026</div></div>
+          <div class="tax-metric"><div class="label">YTD PAYE</div><div class="value">R24,150</div><div class="sub">Tax deducted</div></div>
+          <div class="tax-metric"><div class="label">Leave Balance</div><div class="value">14 Days</div><div class="sub">As at today</div></div>
+          <div class="tax-metric"><div class="label">Q1 Target</div><div class="value">78%</div><div class="sub">R234k / R300k</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="sec-sales">
+        <div class="section-header"><div class="section-title">Sales & Marketing Portal</div></div>
+        <div class="portal-grid">
+          <div class="portal-card" onclick="showToast('Sales Toolkit opened')"><div class="arrow-btn">›</div><div class="pc-icon">📊</div><h4>Sales Toolkit</h4><p>Proposals, scripts & presentations</p></div>
+          <div class="portal-card" onclick="showToast('Campaign hub opened')"><div class="arrow-btn">›</div><div class="pc-icon">📣</div><h4>Current Campaigns</h4><p>Active promotions & incentives</p></div>
+          <div class="portal-card" onclick="showToast('Competitor tool opened')"><div class="arrow-btn">›</div><div class="pc-icon">⚡</div><h4>Competitor Comparison</h4><p>Risk competitor comparison tool</p></div>
+          <div class="portal-card" onclick="showToast('Brand assets opened')"><div class="arrow-btn">›</div><div class="pc-icon">🎨</div><h4>Brand Shop</h4><p>Logos, banners & assets</p></div>
+          <div class="portal-card" onclick="showToast('Commission calculator opened')"><div class="arrow-btn">›</div><div class="pc-icon">🧮</div><h4>Commission Calculator</h4><p>Estimate your earnings</p></div>
+          <div class="portal-card" onclick="showToast('Performance report opened')"><div class="arrow-btn">›</div><div class="pc-icon">📈</div><h4>Portfolio Performance</h4><p>Client portfolio results</p></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="sec-products">
+        <div class="section-header"><div class="section-title">Product Library</div></div>
+        <div class="search-wrapper">
+          <span class="s-icon">🔍</span>
+          <input type="text" id="product-search" placeholder="Search products, descriptions..." onkeyup="applyProductFilters()">
+        </div>
+        <div class="tab-nav" id="product-tabs">
+          <button class="tab-btn active" onclick="filterProducts('all',this)">All Products</button>
+          <button class="tab-btn" onclick="filterProducts('risk',this)">Risk</button>
+          <button class="tab-btn" onclick="filterProducts('investment',this)">Investment</button>
+          <button class="tab-btn" onclick="filterProducts('funeral',this)">Funeral</button>
+          <button class="tab-btn" onclick="filterProducts('estate',this)">Wills & Estate</button>
+          <button class="tab-btn" onclick="filterProducts('shortterm',this)">Short-Term</button>
+        </div>
+        <div class="product-grid" id="product-grid">
+          <div class="product-tile" data-cat="risk" onclick="showToast('Life Protection Library opened')"><span class="icon">🛡️</span><h4>Life Protection</h4><p>Life cover product specs & guides</p></div>
+          <div class="product-tile" data-cat="risk" onclick="showToast('Income Protection Library opened')"><span class="icon">💼</span><h4>Income Protection</h4><p>Income cover policy documents</p></div>
+          <div class="product-tile" data-cat="risk" onclick="showToast('Lifestyle Protection Library opened')"><span class="icon">❤️</span><h4>Lifestyle Protection</h4><p>Critical illness & disability</p></div>
+          <div class="product-tile" data-cat="risk" onclick="showToast('Business Assurance opened')"><span class="icon">🏢</span><h4>Business Assurance</h4><p>Key person & buy-sell cover</p></div>
+          <div class="product-tile" data-cat="funeral" onclick="showToast('Funeral Cover Library opened')"><span class="icon">🕊️</span><h4>Funeral Cover</h4><p>Consolidated funeral plans</p></div>
+          <div class="product-tile" data-cat="funeral" onclick="showToast('Shared Value opened')"><span class="icon">🤝</span><h4>Shared Value</h4><p>Rewards & benefits structure</p></div>
+          <div class="product-tile" data-cat="investment" onclick="showToast('Investment Library opened')"><span class="icon">📈</span><h4>Investments</h4><p>Unit trusts & savings products</p></div>
+          <div class="product-tile" data-cat="investment" onclick="showToast('Capital Protection opened')"><span class="icon">🔒</span><h4>Capital Protection</h4><p>Guaranteed growth products</p></div>
+          <div class="product-tile" data-cat="estate" onclick="showToast('Wills & Estate opened')"><span class="icon">📜</span><h4>Wills & Estate</h4><p>Estate planning documents</p></div>
+          <div class="product-tile" data-cat="shortterm" onclick="showToast('Matla Insure opened')"><span class="icon">🚗</span><h4>Matla Insure</h4><p>Vehicle, home & contents</p></div>
+          <div class="product-tile" data-cat="risk" onclick="showToast('Policy Documents opened')"><span class="icon">📋</span><h4>Policy Documents</h4><p>Standard policy templates</p></div>
+          <div class="product-tile" data-cat="risk" onclick="showToast('Underwriting Guide opened')"><span class="icon">🔍</span><h4>Underwriting Guide</h4><p>Risk selection & pricing</p></div>
+        </div>
+      </div>
+
+      <!-- Home Page Footer -->
+      <div class="home-footer">
+        <p>Matla Life · FSP No. 42781 · Authorised Financial Services Provider</p>
+        <p>© 2026 Matla Life. All rights reserved.</p>
+      </div>
+
+      <!-- Back to Top Button -->
+      <button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="Back to Top">↑</button>
+    </div>
+  </div>
+
+  <!-- ── PAYSLIPS ── -->
+  <div id="page-payslips" class="page main-wrap">
+    <div class="page-header"><div class="page-header-inner"><div class="breadcrumb">PAM › <span>Payslips</span></div><h1>💰 Payslips</h1><p>Your payslip history, commission statements and salary information</p></div></div>
+    <div class="content-area">
+      <div class="tab-nav"><button class="tab-btn active">All Payslips</button><button class="tab-btn">Commission</button><button class="tab-btn">Bonus</button></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Period</th><th>Basic Salary</th><th>Commission</th><th>Deductions</th><th>Net Pay</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>March 2026</strong></td><td>R18,500.00</td><td>R28,240.00</td><td>R9,820.00</td><td><strong>R36,920.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>February 2026</strong></td><td>R18,500.00</td><td>R31,050.00</td><td>R10,240.00</td><td><strong>R39,310.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>January 2026</strong></td><td>R18,500.00</td><td>R25,030.00</td><td>R9,100.00</td><td><strong>R34,430.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>December 2025</strong></td><td>R18,500.00</td><td>R42,800.00</td><td>R12,300.00</td><td><strong>R49,000.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>November 2025</strong></td><td>R18,500.00</td><td>R29,400.00</td><td>R9,740.00</td><td><strong>R38,160.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>October 2025</strong></td><td>R18,500.00</td><td>R22,150.00</td><td>R8,650.00</td><td><strong>R32,000.00</strong></td><td><span class="badge badge-green">Paid</span></td><td><button class="btn-sm" onclick="showToast('Payslip downloaded')">⬇ Download</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="divider"></div>
+      <div class="section-header"><div class="section-title">YTD Summary 2026</div></div>
+      <div class="tax-summary">
+        <div class="tax-metric highlight"><div class="label">YTD Gross</div><div class="value">R195,660</div></div>
+        <div class="tax-metric"><div class="label">YTD Basic</div><div class="value">R55,500</div></div>
+        <div class="tax-metric"><div class="label">YTD Commission</div><div class="value">R84,320</div></div>
+        <div class="tax-metric"><div class="label">YTD Deductions</div><div class="value">R29,160</div></div>
+        <div class="tax-metric"><div class="label">YTD Net Pay</div><div class="value">R110,660</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAX ── -->
+  <div id="page-tax" class="page main-wrap">
+    <div class="page-header"><div class="page-header-inner"><div class="breadcrumb">PAM › <span>Tax</span></div><h1>📄 Tax Information</h1><p>IRP5 certificates, PAYE information and tax year documents</p></div></div>
+    <div class="content-area">
+      <div class="tax-summary">
+        <div class="tax-metric highlight"><div class="label">Tax Year</div><div class="value">2025/26</div><div class="sub">Mar 2025 – Feb 2026</div></div>
+        <div class="tax-metric"><div class="label">Taxable Income</div><div class="value">R628,920</div></div>
+        <div class="tax-metric"><div class="label">PAYE Deducted</div><div class="value">R118,500</div></div>
+        <div class="tax-metric"><div class="label">UIF</div><div class="value">R1,776</div></div>
+        <div class="tax-metric"><div class="label">Tax Bracket</div><div class="value">31%</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-header"><div class="section-title">Tax Documents</div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Document</th><th>Tax Year</th><th>Date Issued</th><th>Status</th><th>Download</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IRP5 Certificate</strong></td><td>2025/2026</td><td>05 Apr 2026</td><td><span class="badge badge-orange">Pending</span></td><td><button class="btn-sm" onclick="showToast('Available after tax year close')">Pending</button></td></tr>
+            <tr><td><strong>IRP5 Certificate</strong></td><td>2024/2025</td><td>08 Apr 2025</td><td><span class="badge badge-green">Available</span></td><td><button class="btn-sm" onclick="showToast('IRP5 downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>IRP5 Certificate</strong></td><td>2023/2024</td><td>06 Apr 2024</td><td><span class="badge badge-green">Available</span></td><td><button class="btn-sm" onclick="showToast('IRP5 downloaded')">⬇ Download</button></td></tr>
+            <tr><td><strong>Budget Tax Brief 2026</strong></td><td>2026</td><td>28 Mar 2026</td><td><span class="badge badge-blue">New</span></td><td><button class="btn-sm" onclick="showToast('Tax brief downloaded')">⬇ Download</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRANSPORT ── -->
+  <div id="page-transport" class="page main-wrap">
+    <div class="page-header"><div class="page-header-inner"><div class="breadcrumb">PAM › <span>Transport</span></div><h1>🚌 Transport & Travel</h1><p>Manage transport allowance, travel claims and shuttle bookings</p></div></div>
+    <div class="content-area">
+      <div class="tax-summary">
+        <div class="tax-metric highlight"><div class="label">Monthly Allowance</div><div class="value">R3,200</div></div>
+        <div class="tax-metric"><div class="label">Claimed (Mar)</div><div class="value">R2,840</div></div>
+        <div class="tax-metric"><div class="label">Remaining</div><div class="value">R360</div></div>
+        <div class="tax-metric"><div class="label">YTD Claims</div><div class="value">R8,420</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Transport Options</div></div>
+      <div class="transport-options">
+        <div class="transport-card" onclick="openModal('shuttle-modal')"><span class="icon">🚌</span><h4>Office Shuttle</h4><p>Book a seat on the Matla shuttle</p><div class="amount">Free</div></div>
+        <div class="transport-card" onclick="openModal('claim-modal')"><span class="icon">⛽</span><h4>Fuel Claim</h4><p>Claim fuel for client visits</p><div class="amount">R4.52/km</div></div>
+        <div class="transport-card" onclick="showToast('Uber for Business opened')"><span class="icon">🚗</span><h4>Uber for Business</h4><p>Client meetings & airport trips</p><div class="amount">Up to R500</div></div>
+        <div class="transport-card" onclick="showToast('Parking portal opened')"><span class="icon">🅿️</span><h4>Parking</h4><p>Reserved parking – Wellington Rd</p><div class="amount">R850/month</div></div>
+        <div class="transport-card" onclick="openModal('claim-modal')"><span class="icon">✈️</span><h4>Travel Claims</h4><p>Flights, accommodation & meals</p><div class="amount">Per policy</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Recent Claims</div><button class="section-link" onclick="openModal('claim-modal')">+ New Claim</button></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>28 Mar 2026</td><td>Fuel</td><td>Client visit – Soweto</td><td>R320.00</td><td><span class="badge badge-green">Approved</span></td></tr>
+            <tr><td>24 Mar 2026</td><td>Uber</td><td>Airport – OR Tambo</td><td>R480.00</td><td><span class="badge badge-green">Approved</span></td></tr>
+            <tr><td>20 Mar 2026</td><td>Fuel</td><td>Branch – Randburg</td><td>R195.00</td><td><span class="badge badge-orange">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MY LEARNING ── -->
+  <div id="page-learning" class="page main-wrap">
+    <div class="page-header">
+      <div class="page-header-inner">
+        <div class="breadcrumb">PAM › <span>Matla Academy</span></div>
+        <a href="javascript:void(0)" onclick="openAcademy()" style="display:block;">
+          <img src="assets/images/Matla Academy .png" alt="Matla Academy Logo" class="academy-logo" style="cursor:pointer;">
+        </a>
+        <h1>🎓 Matla Academy</h1>
+        <p>CPD courses, compliance training and product learning</p>
+        <button onclick="openAcademy()" class="btn-primary" style="display:inline-flex; width:auto; padding:0.7rem 1.5rem; margin-top:1rem; text-decoration:none; align-items:center; gap:0.5rem; border:none;">
+          Launch Academy Website <span>↗</span>
+        </button>
+      </div>
+    </div>
+    <div class="content-area">
+      <div class="tax-summary">
+        <div class="tax-metric highlight"><div class="label">CPD Points 2026</div><div class="value">14 / 30</div></div>
+        <div class="tax-metric"><div class="label">Enrolled</div><div class="value">4</div></div>
+        <div class="tax-metric"><div class="label">Completed</div><div class="value">11</div></div>
+        <div class="tax-metric"><div class="label">Compliance</div><div class="value" style="color:#34C759">✓ Current</div></div>
+      </div>
+
+      <div class="academy-curriculum">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchAcademyWeek(1, this)">Week 1</button>
+          <button class="tab-btn" onclick="switchAcademyWeek(2, this)">Week 2</button>
+          <button class="tab-btn" onclick="switchAcademyWeek(3, this)">Week 3</button>
+          <button class="tab-btn" onclick="switchAcademyWeek(4, this)">Week 4</button>
+        </div>
+
+        <!-- WEEK 1 -->
+        <div id="academy-week-1" class="academy-week-panel active">
+          <div class="section-header"><div class="section-title">Week 1: Foundations</div></div>
+          <div class="course-grid">
+            <div class="course-card" onclick="window.open('Matla Academy/course-sales-training.html', '_blank')">
+              <div class="course-thumb c1">🤝</div>
+              <div class="course-info">
+                <div class="cpd-badge">3 CPD</div>
+                <h4>Sales Training</h4>
+                <p>Consultative selling skills and client relationship management.</p>
+                <div class="progress-bar-wrap"><div class="progress-bar" data-w="100" style="background:#34C759"></div></div>
+                <div class="progress-label" style="color:#34C759">✓ Completed</div>
+              </div>
+            </div>
+            <div class="course-card" onclick="window.open('Matla Academy/course-product-rma.html', '_blank')">
+              <div class="course-thumb c2">🛡️</div>
+              <div class="course-info">
+                <div class="cpd-badge">5 CPD</div>
+                <h4>Product Knowledge (RMA)</h4>
+                <p>In-depth training on RMA risk and protection products.</p>
+                <div class="progress-bar-wrap"><div class="progress-bar" data-w="85"></div></div>
+                <div class="progress-label">85% complete</div>
+              </div>
+            </div>
+            <div class="course-card" onclick="window.open('Matla Academy/courses.html', '_blank')">
+              <div class="course-thumb c3">⚖️</div>
+              <div class="course-info">
+                <div class="cpd-badge">2 CPD</div>
+                <h4>Compliance & FAIS</h4>
+                <p>Regulatory frameworks, FAIS requirements, and ethical standards.</p>
+                <div class="progress-bar-wrap"><div class="progress-bar" data-w="40"></div></div>
+                <div class="progress-label">40% complete</div>
+              </div>
+            </div>
+            <div class="course-card" onclick="window.open('Matla Academy/courses.html', '_blank')">
+              <div class="course-thumb c4">🪙</div>
+              <div class="course-info">
+                <div class="cpd-badge">2 CPD</div>
+                <h4>Dear Money I</h4>
+                <p>Financial literacy and foundational planning principles.</p>
+                <div class="progress-bar-wrap"><div class="progress-bar" data-w="10"></div></div>
+                <div class="progress-label">10% complete</div>
+              </div>
+            </div>
+          </div>
+          <div class="assess-card-wrap" style="margin-top:1.5rem;">
+            <div class="card-sm" style="background:rgba(232,67,26,0.05); border-color:rgba(232,67,26,0.2);">
+              <div class="icon-wrap" style="background:var(--orange); color:white;">📝</div>
+              <div style="flex:1;">
+                <h4>Week 1 Assessment</h4>
+                <p>Final test covering all Week 1 modules. 80% pass required.</p>
+              </div>
+              <button class="btn-sm" style="background:var(--orange); color:white;">Start Assessment</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 2 (Locked Placeholder) -->
+        <div id="academy-week-2" class="academy-week-panel" style="display:none;">
+          <div class="section-header"><div class="section-title">Week 2: Building Skills</div></div>
+          <div class="locked-overlay-wrap">
+            <div class="course-grid" style="filter: blur(4px); pointer-events: none; opacity: 0.5;">
+              <div class="course-card"><div class="course-thumb">❓</div><div class="course-info"><h4>Day 1</h4><p>Course content unlocks after Week 1.</p></div></div>
+              <div class="course-card"><div class="course-thumb">❓</div><div class="course-info"><h4>Day 2</h4><p>Course content unlocks after Week 1.</p></div></div>
+            </div>
+            <div class="lock-msg" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; z-index:5;">
+              <div style="font-size:3rem; margin-bottom:1rem;">🔒</div>
+              <h3 style="font-family:'Sora',sans-serif;">Week 2 is Locked</h3>
+              <p style="color:var(--muted);">Complete the Week 1 Assessment to unlock these courses.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 3 (Locked Placeholder) -->
+        <div id="academy-week-3" class="academy-week-panel" style="display:none;">
+          <div class="section-header"><div class="section-title">Week 3: Advanced Practice</div></div>
+          <div style="text-align:center; padding:4rem 2rem; background:rgba(255,255,255,0.02); border-radius:20px; border:1px dashed var(--border);">
+            <div style="font-size:2.5rem; margin-bottom:1rem; opacity:0.5;">🕒</div>
+            <h4 style="color:var(--muted);">Coming Soon</h4>
+            <p style="font-size:0.85rem; color:rgba(136,146,176,0.5);">Week 3 curriculum is currently being finalized by the training team.</p>
+          </div>
+        </div>
+
+        <!-- WEEK 4 (Locked Placeholder) -->
+        <div id="academy-week-4" class="academy-week-panel" style="display:none;">
+          <div class="section-header"><div class="section-title">Week 4: Mastery & Final</div></div>
+          <div style="text-align:center; padding:4rem 2rem; background:rgba(255,255,255,0.02); border-radius:20px; border:1px dashed var(--border);">
+            <div style="font-size:2.5rem; margin-bottom:1rem; opacity:0.5;">🎓</div>
+            <h4 style="color:var(--muted);">Final Exam Week</h4>
+            <p style="font-size:0.85rem; color:rgba(136,146,176,0.5);">Unlocks upon successful completion of Week 3.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAM MEETING ── -->
+  <div id="page-meeting" class="page main-wrap">
+    <div class="page-header"><div class="page-header-inner"><div class="breadcrumb">PAM › <span>PAM Meeting</span></div><h1>📅 PAM Meeting</h1><p>People @ Matla team meetings – secured via Microsoft Authenticator</p></div></div>
+    <div class="content-area">
+      <div class="meeting-hero">
+        <span class="big-icon">🔐</span>
+        <h2>Secure Meeting Access</h2>
+        <p>PAM Meetings require Microsoft Authenticator verification before joining.<br>No direct link is provided – authentication must be completed via the app.</p>
+        <div class="auth-required"><span class="lock">🛡️</span><div><strong>Microsoft Authenticator Required</strong><br><span style="font-size:0.78rem;color:var(--muted)">Open the Authenticator app on your phone to receive the meeting code</span></div></div>
+      </div>
+      <div class="section-header"><div class="section-title">How to Join</div></div>
+      <div class="meeting-steps" style="margin-bottom:1.75rem;">
+        <div class="m-step"><div class="step-num">1</div><h4>Open Authenticator App</h4><p>Launch Microsoft Authenticator on your registered device</p></div>
+        <div class="m-step"><div class="step-num">2</div><h4>Approve Notification</h4><p>Accept the push notification from Matla PAM Portal</p></div>
+        <div class="m-step"><div class="step-num">3</div><h4>Enter Access Code</h4><p>Use the 6-digit TOTP code from the Authenticator app</p></div>
+        <div class="m-step"><div class="step-num">4</div><h4>Join Meeting</h4><p>Link sent to registered email once verified</p></div>
+      </div>
+      <div class="section-header"><div class="section-title">Upcoming Meetings</div></div>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;margin-bottom:1.75rem;">
+        <div class="card-sm"><div class="icon-wrap">📅</div><div><h4>Monthly All-Hands — April 2026</h4><p>Tuesday, 7 April · 09:00 – 10:30 · All Staff</p></div><button class="btn-sm" onclick="showToast('Authenticate via Microsoft Authenticator to join')">🔐 Authenticate to Join</button></div>
+        <div class="card-sm"><div class="icon-wrap">💼</div><div><h4>Sales Team Briefing — Q2 Targets</h4><p>Thursday, 9 April · 14:00 – 15:00 · Sales & Advisers</p></div><button class="btn-sm" onclick="showToast('Authenticate via Microsoft Authenticator to join')">🔐 Authenticate to Join</button></div>
+        <div class="card-sm"><div class="icon-wrap">🎓</div><div><h4>Product Training — Funeral Cover</h4><p>Friday, 4 April · 10:00 – 11:00 · All Advisers</p></div><button class="btn-sm" onclick="showToast('Authenticate via Microsoft Authenticator to join')">🔐 Authenticate to Join</button></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-shell -->
+
+<!-- ══════════════════════════════════════════════
+     PROFILE SLIDE PANEL
+══════════════════════════════════════════════ -->
+<div class="profile-panel" id="profile-panel" aria-modal="true" role="dialog">
+  <div class="profile-panel-header">
+    <button class="pp-close" onclick="closeProfile()">✕</button>
+    <div class="pp-avatar" id="pp-avatar"></div>
+    <div class="pp-name" id="pp-name"></div>
+    <div class="pp-role" id="pp-role"></div>
+    <div class="pp-emp" id="pp-emp"></div>
+  </div>
+  <div class="pp-section">
+    <div class="pp-section-title">Employment Details</div>
+    <div class="pp-row"><span class="label">Department</span><span class="val">Sales – JHB</span></div>
+    <div class="pp-row"><span class="label">Line Manager</span><span class="val">David Molete</span></div>
+    <div class="pp-row"><span class="label">Start Date</span><span class="val">12 Jan 2022</span></div>
+    <div class="pp-row"><span class="label">Leave Balance</span><span class="val green">14 Days</span></div>
+    <div class="pp-row" id="pp-details-container">
+      <!-- Dynamic details will be inserted here -->
+    </div>
+    <div class="pp-row"><span class="label">CPD Points</span><span class="val orange">14 / 30</span></div>
+  </div>
+  <div class="pp-section">
+    <div class="pp-section-title">Profile Actions</div>
+    <button class="pp-btn" onclick="showToast('Edit profile opened'); closeProfile()"><span class="icon">✏️</span> Edit Personal Info</button>
+    <button class="pp-btn" onclick="showToast('Change password email sent'); closeProfile()"><span class="icon">🔒</span> Change Password</button>
+    <button class="pp-btn" onclick="showToast('2FA settings opened'); closeProfile()"><span class="icon">🔐</span> Manage 2FA / Authenticator</button>
+    <button class="pp-btn" onclick="showToast('Bank details form opened'); closeProfile()"><span class="icon">🏦</span> Update Bank Details</button>
+    <button class="pp-btn" onclick="showToast('Notification preferences opened'); closeProfile()"><span class="icon">🔔</span> Notification Preferences</button>
+    <button class="pp-btn" onclick="showToast('IT Service Desk opened'); closeProfile()"><span class="icon">💻</span> IT Self-Service / Password Reset</button>
+    <button class="pp-btn" onclick="showToast('Download documents opened'); closeProfile()"><span class="icon">📁</span> My Documents</button>
+    <button class="pp-btn" onclick="showToast('SARS eFiling link opened'); closeProfile()"><span class="icon">📄</span> SARS eFiling</button>
+    <button class="pp-btn" onclick="showPage('payslips'); closeProfile()" style="color:var(--orange);border-color:rgba(232,67,26,0.25);"><span class="icon">💰</span> View Payslips</button>
+  </div>
+  <div class="pp-section">
+    <div class="pp-section-title">Danger Zone</div>
+    <button class="pp-btn" onclick="doLogout()" style="color:#FF453A;border-color:rgba(255,69,58,0.2);"><span class="icon">🚪</span> Sign Out</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MOBILE BOTTOM NAVIGATION
+══════════════════════════════════════════════ -->
+<div class="mobile-bottom-nav">
+  <button class="m-nav-item active" onclick="showPage('home')">
+    <span class="m-icon">🏠</span><span class="label">Home</span>
+  </button>
+  <button class="m-nav-item" onclick="showPage('payslips')">
+    <span class="m-icon">💰</span><span class="label">Payslips</span>
+  </button>
+  <button class="m-nav-item" onclick="showPage('learning')">
+    <span class="m-icon">🎓</span><span class="label">Academy</span>
+  </button>
+  <button class="m-nav-item" onclick="openProfile()">
+    <span class="m-icon">👤</span><span class="label">Profile</span>
+  </button>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="leave-modal">
+  <div class="modal-box"><button class="modal-close" onclick="closeModal('leave-modal')">✕</button><h3>🏖️ Apply for Leave</h3><p>Submit your leave request for approval by your line manager</p><select><option>Annual Leave</option><option>Sick Leave</option><option>Family Responsibility</option><option>Study Leave</option></select><input type="date"><input type="date"><input type="text" placeholder="Reason (optional)"><button class="btn-primary" onclick="showToast('Leave application submitted ✓'); closeModal('leave-modal')">Submit Application</button></div>
+</div>
+<div class="modal-overlay" id="claim-modal">
+  <div class="modal-box"><button class="modal-close" onclick="closeModal('claim-modal')">✕</button><h3>📋 Submit Travel Claim</h3><p>Submit your travel or expense claim for reimbursement</p><select><option>Fuel Claim</option><option>Uber / Taxi</option><option>Flight</option><option>Accommodation</option><option>Meals</option></select><input type="date"><input type="text" placeholder="Description / Purpose"><input type="number" placeholder="Amount (R)"><button class="btn-primary" onclick="showToast('Claim submitted for approval ✓'); closeModal('claim-modal')">Submit Claim</button></div>
+</div>
+<div class="modal-overlay" id="shuttle-modal">
+  <div class="modal-box"><button class="modal-close" onclick="closeModal('shuttle-modal')">✕</button><h3>🚌 Book Office Shuttle</h3><p>Reserve your seat on the Matla office shuttle service</p><select><option>Johannesburg CBD → Parktown</option><option>Sandton → Parktown</option><option>Soweto → Parktown</option><option>Midrand → Parktown</option></select><input type="date"><select><option>Morning Shuttle (07:15)</option><option>Morning Shuttle (07:45)</option><option>Evening Shuttle (17:00)</option><option>Evening Shuttle (17:30)</option></select><button class="btn-primary" onclick="showToast('Shuttle booked! Confirmation sent to your email ✓'); closeModal('shuttle-modal')">Book Seat</button></div>
+</div>
+<div class="modal-overlay" id="store-modal">
+  <div class="modal-box" style="max-width:560px;"><button class="modal-close" onclick="closeModal('store-modal')">✕</button><h3>🛍️ Matla Online Store</h3><p>Order branded merchandise — delivery or collect at head office</p><div class="store-grid" style="margin-bottom:0.9rem;"><div class="store-item" onclick="showToast('Added to cart! ✓'); closeModal('store-modal')"><div class="store-thumb">👕</div><div class="store-info"><h4>Matla Polo</h4><div class="price">R450</div></div></div><div class="store-item" onclick="showToast('Added to cart! ✓'); closeModal('store-modal')"><div class="store-thumb">🧢</div><div class="store-info"><h4>Matla Cap</h4><div class="price">R180</div></div></div><div class="store-item" onclick="showToast('Added to cart! ✓'); closeModal('store-modal')"><div class="store-thumb">☕</div><div class="store-info"><h4>Travel Mug</h4><div class="price">R220</div></div></div><div class="store-item" onclick="showToast('Added to cart! ✓'); closeModal('store-modal')"><div class="store-thumb">🎽</div><div class="store-info"><h4>Hoodie</h4><div class="price">R680</div></div></div></div><button class="btn-primary" onclick="showToast('Opening full store...'); closeModal('store-modal')">View Full Store</button></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="t-icon">✅</span><span id="toast-msg">Done!</span></div>
+
+<script>
+// ── NEWS FETCHER FALLBACK ──
+let newsTickerInterval;
+
+// ── INITIAL LOAD LOADER ──
+window.addEventListener('DOMContentLoaded', () => {
+  const loader = document.getElementById('pam-loader');
+  if (loader) {
+    loader.classList.add('active');
+    const statusText = loader.querySelector('.loader-status');
+    if (statusText) statusText.textContent = 'Initialising PAM Portal...';
+    
+    // Simulate initial progress
+    const progressBar = loader.querySelector('.loader-progress-bar');
+    if (progressBar) {
+      setTimeout(() => progressBar.style.width = '30%', 100);
+      setTimeout(() => progressBar.style.width = '60%', 400);
+      setTimeout(() => progressBar.style.width = '90%', 800);
+    }
+  }
+
+  window.addEventListener('load', () => {
+    const progressBar = document.querySelector('.loader-progress-bar');
+    if (progressBar) progressBar.style.width = '100%';
+    
+    setTimeout(() => {
+      if (loader) {
+        loader.classList.remove('active');
+      }
+    }, 1200);
+  });
+});
+
+// ── ACADEMY TABS ──
+function switchAcademyWeek(week, btn) {
+  const container = btn.closest('.academy-curriculum');
+  container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  container.querySelectorAll('.academy-week-panel').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+  const activePanel = document.getElementById('academy-week-' + week);
+  if (activePanel) {
+    activePanel.style.display = 'block';
+    setTimeout(() => activePanel.classList.add('active'), 10);
+    if (week === 1 && typeof animateProgressBars === 'function') animateProgressBars();
+  }
+}
+      { label: 'Start Date', val: '01 Jan 2020' },
+      { label: 'Email', val: 'zolani.m@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2001' },
+    ]
+  },
+  'nomsa-dlamini': {
+    name: 'Nomsa Dlamini',
+    title: 'Chief Operations Officer',
+    role: 'Executive Leadership',
+    employeeId: 'ML-0002',
+    branch: 'Head Office',
+    initials: 'ND',
+    details: [
+      { label: 'Department', val: 'Operations' },
+      { label: 'Line Manager', val: 'Zolani Mpungutye' },
+      { label: 'Start Date', val: '15 Mar 2020' },
+      { label: 'Email', val: 'nomsa.d@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2002' },
+    ]
+  },
+  'kagiso-sithole': {
+    name: 'Kagiso Sithole',
+    title: 'Chief Financial Officer',
+    role: 'Executive Leadership',
+    employeeId: 'ML-0003',
+    branch: 'Head Office',
+    initials: 'KS',
+    details: [
+      { label: 'Department', val: 'Finance' },
+      { label: 'Line Manager', val: 'Zolani Mpungutye' },
+      { label: 'Start Date', val: '01 Feb 2021' },
+      { label: 'Email', val: 'kagiso.s@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2003' },
+    ]
+  },
+  'zanele-khumalo': {
+    name: 'Zanele Khumalo',
+    title: 'Head of Sales',
+    role: 'Sales Leadership',
+    employeeId: 'ML-0004',
+    branch: 'Head Office',
+    initials: 'ZK',
+    details: [
+      { label: 'Department', val: 'Sales' },
+      { label: 'Line Manager', val: 'Zolani Mpungutye' },
+      { label: 'Start Date', val: '01 Apr 2021' },
+      { label: 'Email', val: 'zanele.k@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2004' },
+    ]
+  },
+  'david-molete': {
+    name: 'David Molete',
+    title: 'Regional Manager – JHB',
+    role: 'Sales Management',
+    employeeId: 'ML-1001',
+    branch: 'Johannesburg Branch',
+    initials: 'DM',
+    details: [
+      { label: 'Department', val: 'Sales – JHB' },
+      { label: 'Line Manager', val: 'Zanele Khumalo' },
+      { label: 'Start Date', val: '01 Jul 2022' },
+      { label: 'Email', val: 'david.m@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2101' },
+    ]
+  },
+  'thandi-bosch': {
+    name: 'Thandi Bosch',
+    title: 'Regional Manager – CPT',
+    role: 'Sales Management',
+    employeeId: 'ML-1002',
+    branch: 'Cape Town Branch',
+    initials: 'TB',
+    details: [
+      { label: 'Department', val: 'Sales – CPT' },
+      { label: 'Line Manager', val: 'Zanele Khumalo' },
+      { label: 'Start Date', val: '10 Aug 2022' },
+      { label: 'Email', val: 'thandi.b@matlalife.co.za' },
+      { label: 'Phone', val: '+27 21 558 2102' },
+    ]
+  },
+  'bongani-cele': {
+    name: 'Bongani Cele',
+    title: 'Regional Manager – DBN',
+    role: 'Sales Management',
+    employeeId: 'ML-1003',
+    branch: 'Durban Branch',
+    initials: 'BC',
+    details: [
+      { label: 'Department', val: 'Sales – DBN' },
+      { label: 'Line Manager', val: 'Zanele Khumalo' },
+      { label: 'Start Date', val: '05 Sep 2022' },
+      { label: 'Email', val: 'bongani.c@matlalife.co.za' },
+      { label: 'Phone', val: '+27 31 558 2103' },
+    ]
+  },
+  'sarah-jenkins': {
+    name: 'Sarah Jenkins',
+    title: 'Branch Manager – Sandton',
+    role: 'Branch Management',
+    employeeId: 'ML-2001',
+    branch: 'Sandton Branch',
+    initials: 'SJ',
+    details: [
+      { label: 'Department', val: 'Sales – Sandton' },
+      { label: 'Line Manager', val: 'David Molete' },
+      { label: 'Start Date', val: '01 Jan 2023' },
+      { label: 'Email', val: 'sarah.j@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2201' },
+    ]
+  },
+  'mike-thompson': {
+    name: 'Mike Thompson',
+    title: 'Branch Manager – Bellville',
+    role: 'Branch Management',
+    employeeId: 'ML-2002',
+    branch: 'Bellville Branch',
+    initials: 'MT',
+    details: [
+      { label: 'Department', val: 'Sales – Bellville' },
+      { label: 'Line Manager', val: 'Thandi Bosch' },
+      { label: 'Start Date', val: '15 Feb 2023' },
+      { label: 'Email', val: 'mike.t@matlalife.co.za' },
+      { label: 'Phone', val: '+27 21 558 2202' },
+    ]
+  },
+  'sipho-khumalo': {
+    name: 'Sipho Khumalo',
+    title: 'Team Lead – Life & Risk',
+    role: 'Team Leadership',
+    employeeId: 'ML-3001',
+    branch: 'Johannesburg Branch',
+    initials: 'SK',
+    details: [
+      { label: 'Department', val: 'Life & Risk' },
+      { label: 'Line Manager', val: 'Sarah Jenkins' },
+      { label: 'Start Date', val: '01 Mar 2024' },
+      { label: 'Email', val: 'sipho.k@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2301' },
+    ]
+  },
+  'thabo-mokoena': { // Current user's data
+    name: 'Thabo Mokoena',
+    title: 'Senior Financial Adviser',
+    role: 'Sales - JHB',
+    employeeId: 'ML-2847',
+    branch: 'Johannesburg Branch',
+    initials: 'TM',
+    details: [
+      { label: 'Department', val: 'Sales – JHB' },
+      { label: 'Line Manager', val: 'David Molete' },
+      { label: 'Start Date', val: '12 Jan 2022' },
+      { label: 'Leave Balance', val: '14 Days', class: 'green' },
+      { label: 'RE Exam', val: '✓ Valid', class: 'green' },
+      { label: 'CPD Points', val: '14 / 30', class: 'orange' },
+      { label: 'Email', val: 'thabo.m@matlalife.co.za' },
+      { label: 'Phone', val: '+27 11 558 2847' },
+    ]
+  }
+};
+
+// Function to show employee profile details
+function showEmployeeProfile(employeeId) {
+  const employee = employeesData[employeeId];
+  if (!employee) {
+    console.error('Employee data not found for ID:', employeeId);
+    return;
+  }
+
+  document.getElementById('pp-avatar').textContent = employee.initials;
+  document.getElementById('pp-name').textContent = employee.name;
+  document.getElementById('pp-role').textContent = employee.title;
+  document.getElementById('pp-emp').textContent = `Employee #${employee.employeeId} · ${employee.branch}`;
+
+  const detailsContainer = document.getElementById('pp-details-container');
+  detailsContainer.innerHTML = ''; // Clear previous details
+
+  employee.details.forEach(detail => {
+    const row = document.createElement('div');
+    row.className = 'pp-row';
+    row.innerHTML = `<span class="label">${detail.label}</span><span class="val ${detail.class || ''}">${detail.val}</span>`;
+    detailsContainer.appendChild(row);
+  });
+
+  document.getElementById('profile-panel').classList.add('open');
+  document.getElementById('side-overlay').classList.add('show');
+}
+
+// Wrapper for current user's profile, called from nav/sidebar
+function openProfile() {
+  showEmployeeProfile('thabo-mokoena');
+}
+
+// Function to be called from hierarchy cards
+function openEmployeeDetails(employeeId) {
+  showEmployeeProfile(employeeId);
+}
+
+// overlay click: close both sidebar & profile
+document.getElementById('side-overlay').addEventListener('click', () => {
+  closeSidebar();
+  closeProfile();
+});
+
+// ── MODALS ──
+let newsTickerInterval;
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ── PRODUCT FILTER ──
+let currentCategory = 'all';
+
+function filterProducts(cat, el) {
+  currentCategory = cat;
+  document.querySelectorAll('#product-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  applyProductFilters();
+}
+
+function applyProductFilters() {
+  const query = (document.getElementById('product-search').value || '').toLowerCase();
+  document.querySelectorAll('#product-grid .product-tile').forEach(tile => {
+    const name = tile.querySelector('h4').textContent.toLowerCase();
+    const desc = tile.querySelector('p').textContent.toLowerCase();
+    const matchesCat = (currentCategory === 'all' || tile.dataset.cat === currentCategory);
+    const matchesSearch = name.includes(query) || desc.includes(query);
+    tile.style.display = (matchesCat && matchesSearch) ? '' : 'none';
+  });
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+// ── PROGRESS BARS ──
+function animateProgressBars() {
+  // Linear bars
+  document.querySelectorAll('.progress-bar[data-w]').forEach(bar => {
+    bar.style.width = bar.dataset.w + '%';
+  });
+  // Progress rings
+  document.querySelectorAll('.progress-ring-circle[data-pct]').forEach(circle => {
+    const radius = circle.r.baseVal.value;
+    const circumference = 2 * Math.PI * radius;
+    const pct = circle.dataset.pct;
+    const offset = circumference - (pct / 100) * circumference;
+    circle.style.strokeDasharray = `${circumference} ${circumference}`;
+    circle.style.strokeDashoffset = offset;
+  });
+}
+
+// ── GREETING ──
+function updateGreeting() {
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  const dateStr = now.toLocaleDateString('en-ZA', opts);
+  const el = document.getElementById('hero-greeting');
+  if (el) el.textContent = dateStr + ' · ' + greet + ',';
+}
+
+// OTP keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'B
+});
+</script>
+</body>
+</html>
